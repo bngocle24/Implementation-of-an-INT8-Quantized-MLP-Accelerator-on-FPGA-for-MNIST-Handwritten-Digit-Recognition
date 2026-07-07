@@ -1,0 +1,54 @@
+// =============================================================================
+// modulOne.v — Top-level FPGA module cho TinyML MLP MNIST
+//
+// Board: DE1-SoC / DE10 (Cyclone V)
+// Hệ thống: Nios II + tinyml_avalon IP
+// Kiến trúc MLP: Dense(784→64, ReLU) → Dense(64→10, argmax)
+//
+// Không thay đổi cấu trúc so với đồ án cũ — chỉ comment cập nhật kiến trúc
+// =============================================================================
+
+module New_TinyML (
+    input          CLOCK_50,
+    input  [0:0]   KEY,
+    input  [15:0]  SW,
+    output [6:0]   HEX0,
+    output [15:0]  LEDR,
+
+    output wire [3:0]  tinyml_out_pred,
+    output wire        tinyml_out_done
+);
+
+    wire [3:0]  pred_class;
+    wire        pred_done;
+    wire [31:0] nios_leds;
+
+    // Nios II system (tạo từ Platform Designer / Qsys)
+    // Bao gồm: Nios II, tinyml_avalon_0, JTAG UART, PIO
+    system nios_system (
+        .clk_clk                           (CLOCK_50),
+        .led_external_connection_export    (nios_leds),
+        .reset_reset_n                     (KEY[0]),
+        .switch_external_connection_export ({16'd0, SW}),
+        .tinyml_avalon_0_conduit_end_pred  (pred_class),
+        .tinyml_avalon_0_conduit_end_done  (pred_done)
+    );
+
+    // Hiển thị chữ số dự đoán lên LED và 7-segment
+    assign LEDR[3:0]   = pred_class;   // Kết quả 4-bit (0..9)
+    assign LEDR[9]     = pred_done;    // Done flag
+    assign LEDR[8:4]   = 5'b0;
+    assign LEDR[15:10] = nios_leds[15:10];
+
+    assign tinyml_out_pred = pred_class;
+    assign tinyml_out_done = pred_done;
+
+    // Decoder 7-segment hiển thị chữ số dự đoán
+    decoder_hex hex_decoder (
+        .iClk             (CLOCK_50),
+        .iRst_n           (KEY[0]),
+        .bcd              (pred_class),
+        .seven_seg_decode (HEX0)
+    );
+
+endmodule

@@ -1,0 +1,44 @@
+// =============================================================================
+// activation_relu.v — Activation Function với ReLU (INT8 output)
+//
+// Model Kaggle dùng Dense(64, activation='relu') → hardware dùng ReLU thuần
+// (khác đồ án cũ dùng Leaky ReLU)
+//
+// Pipeline:
+//   sum     = MAC_result + Bias           (INT32)
+//   shifted = (sum + 8) >>> 4             (INT32, arithmetic right-shift + rounding)
+//   clamped = clamp(shifted, -128, 127)   (INT8)
+//   output  = ReLU(clamped)               (INT8: max(0, clamped))
+//
+// Khớp với Python simulation trong train_and_export.py:
+//   z1      = x_uint8 @ W1_q + b1_q
+//   shifted = (z1 + 8) >> 4
+//   clamped = np.clip(shifted, -128, 127)
+//   a1      = np.maximum(0, clamped)
+// =============================================================================
+
+module activation_relu (
+    input iChipSelect_n,
+    input signed [31:0] iMac,    // MAC output  (INT32)
+    input signed [31:0] iBias,   // Bias        (INT32)
+    output signed [7:0] oData    // Activation  (INT8)
+);
+    // Step 1: Cộng bias
+    wire signed [31:0] sum;
+    assign sum = iMac + iBias;
+
+    // Step 2: Scale + round (>> 4 với rounding +8)
+    wire signed [31:0] shifted;
+    assign shifted = (sum + 32'sd8) >>> 4;
+
+    // Step 3: Clamp to INT8 range [-128, 127]
+    wire signed [7:0] clamped;
+    assign clamped = (shifted > 32'sd127)  ? 8'sd127  :
+                     (shifted < -32'sd128) ? -8'sd128 : shifted[7:0];
+
+    // Step 4: ReLU — max(0, x)
+    wire signed [7:0] activated;
+    assign activated = (clamped >= 8'sd0) ? clamped : 8'sd0;
+
+    assign oData = (!iChipSelect_n) ? activated : 8'sd0;
+endmodule
