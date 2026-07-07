@@ -1,0 +1,20 @@
+Fitter Status : Successful - Fri Apr 24 15:49:15 2026
+Quartus Prime Version : 18.1.0 Build 625 09/12/2018 SJ Lite Edition
+Revision Name : New_TinyML
+Top-level Entity Name : New_TinyML
+Family : Cyclone V
+Device : 5CSXFC6D6F31C6
+Timing Models : Final
+Logic utilization (in ALMs) : 1,489 / 41,910 ( 4 % )
+Total registers : 1654
+Total pins : 81 / 499 ( 16 % )
+Total virtual pins : 0
+Total block memory bits : 1,475,520 / 5,662,720 ( 26 % )
+Total RAM Blocks : 187 / 553 ( 34 % )
+Total DSP Blocks : 2 / 112 ( 2 % )
+Total HSSI RX PCSs : 0 / 9 ( 0 % )
+Total HSSI PMA RX Deserializers : 0 / 9 ( 0 % )
+Total HSSI TX PCSs : 0 / 9 ( 0 % )
+Total HSSI PMA TX Serializers : 0 / 9 ( 0 % )
+Total PLLs : 0 / 15 ( 0 % )
+Total DLLs : 0 / 4 ( 0 % )
